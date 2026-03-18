@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI PDF Chat</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f5f5f5;
+        }
+
+        #chat {
+            width: 60%;
+            margin: auto;
+            margin-top: 20px;
+            background: white;
+            padding: 15px;
+            height: 400px;
+            overflow-y: scroll;
+            border-radius: 10px;
+        }
+
+        .user {
+            text-align: right;
+            margin: 10px;
+        }
+
+        .ai {
+            text-align: left;
+            margin: 10px;
+        }
+
+        .bubble {
+            display: inline-block;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .user .bubble {
+            background: #007bff;
+            color: white;
+        }
+
+        .ai .bubble {
+            background: #e0e0e0;
+        }
+
+        #inputArea {
+            width: 60%;
+            margin: auto;
+            margin-top: 10px;
+            display: flex;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+        }
+
+        button {
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2 style="text-align:center;"> Chat with your PDF</h2>
+
+<div id="chat"></div>
+
+<div id="inputArea">
+    <input type="text" id="question" placeholder="Ask something...">
+    <button onclick="sendQuestion()">Send</button>
+</div>
+
+<script>
+async function sendQuestion() {
+    const query = document.getElementById("question").value;
+
+    const chatDiv = document.getElementById("chat");
+
+    chatDiv.innerHTML += `<div class="user"><div class="bubble">${query}</div></div>`;
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/chat/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ query })
+        });
+
+        const data = await response.json();
+
+        chatDiv.innerHTML += `
+            <div class="ai">
+                <div class="bubble">${data.answer}</div>
+                <small>Sources: ${data.sources}</small>
+            </div>
+        `;
+
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+
+    } catch (error) {
+        chatDiv.innerHTML += `<div class="ai"><div class="bubble">Error connecting to backend</div></div>`;
+    }
+}
+</script>
+
+</body>
+</html>
